@@ -2,7 +2,9 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PYTHONPATH=/app/src
+    PYTHONPATH=/app/src \
+    MPLCONFIGDIR=/tmp/matplotlib \
+    HOME=/tmp
 
 WORKDIR /app
 
@@ -13,6 +15,6 @@ COPY data ./data
 
 RUN pip install --no-cache-dir . && python scripts/fetch_data.py
 
-EXPOSE 8000
+EXPOSE 7860
 
-CMD ["uvicorn", "biaslens.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn biaslens.api.main:app --host 0.0.0.0 --port ${PORT:-7860}"]
