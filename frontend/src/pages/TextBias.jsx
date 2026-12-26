@@ -60,11 +60,11 @@ export default function TextBias() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080808] text-white">
+    <div className="min-h-screen bg-[#0E110F] text-white">
       <Navbar />
       <main className="mx-auto max-w-7xl px-6 pb-24 pt-12">
         <div className="mb-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-400">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#86EFAC]">
             NLP Bias Detection
           </p>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white">
@@ -78,26 +78,26 @@ export default function TextBias() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-4">
-            <div className="glass-card rounded-3xl p-6">
+            <div className="hc-card rounded-3xl p-6">
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={8}
                 placeholder="Paste a job posting, policy document, or article…"
-                className="w-full rounded-2xl border border-white/10 bg-black/50 p-4 text-sm leading-relaxed text-neutral-200 placeholder-neutral-600 focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-2xl border border-white/10 bg-[#0E110F] p-4 text-sm leading-relaxed text-neutral-200 placeholder-neutral-600 focus:border-[#22C55E] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={analyze}
                 disabled={loading || !text.trim()}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-black transition-colors hover:bg-amber-400 disabled:opacity-40"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#22C55E] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#06120B] transition-colors hover:bg-[#34D399] disabled:opacity-40"
               >
                 {loading ? <Loader2 size={14} className="animate-spin" /> : <ScanText size={14} />}
                 {loading ? 'Analyzing…' : 'Analyze Text'}
               </button>
             </div>
 
-            <div className="glass-card rounded-3xl p-5">
+            <div className="hc-card rounded-3xl p-5">
               <div className="mb-3 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                 Try a sample
               </div>
@@ -124,7 +124,7 @@ export default function TextBias() {
             )}
 
             {!result && !error && (
-              <div className="glass-card flex h-72 flex-col items-center justify-center gap-2 rounded-3xl text-neutral-600">
+              <div className="hc-card flex h-72 flex-col items-center justify-center gap-2 rounded-3xl text-neutral-600">
                 <ScanText size={28} />
                 <p className="text-sm">Analysis results will appear here.</p>
               </div>
@@ -132,7 +132,7 @@ export default function TextBias() {
 
             {result && (
               <>
-                <div className="glass-card rounded-3xl p-6">
+                <div className="hc-card rounded-3xl p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs uppercase ${
@@ -171,7 +171,7 @@ export default function TextBias() {
                   </div>
                 </div>
 
-                <div className="glass-card rounded-3xl p-6">
+                <div className="hc-card rounded-3xl p-6">
                   <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                     Annotated Original
                   </div>
@@ -191,7 +191,7 @@ export default function TextBias() {
                   )}
                 </div>
 
-                <div className="glass-card rounded-3xl border-l-2 border-l-emerald-500 p-6">
+                <div className="hc-card rounded-3xl border-l-2 border-l-emerald-500 p-6">
                   <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-emerald-400">
                     <CheckCircle2 size={14} /> Suggested Neutral Rewrite
                   </div>

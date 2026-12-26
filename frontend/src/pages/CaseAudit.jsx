@@ -35,7 +35,7 @@ export default function CaseAudit() {
   }, [caseId])
 
   return (
-    <div className="min-h-screen bg-[#080808] text-white">
+    <div className="min-h-screen bg-[#0E110F] text-white">
       <Navbar />
       <main className="mx-auto max-w-7xl px-6 pb-24 pt-8">
         <Link
@@ -46,8 +46,8 @@ export default function CaseAudit() {
         </Link>
 
         {loading && (
-          <div className="glass-card flex h-72 flex-col items-center justify-center gap-3 rounded-3xl">
-            <Loader2 size={28} className="animate-spin text-amber-400" />
+          <div className="hc-card flex h-72 flex-col items-center justify-center gap-3 rounded-3xl">
+            <Loader2 size={28} className="animate-spin text-[#22C55E]" />
             <p className="font-mono text-xs uppercase tracking-wider text-neutral-400">
               Running Fairlearn, AIF360, SHAP &amp; Debiasing Pipeline…
             </p>

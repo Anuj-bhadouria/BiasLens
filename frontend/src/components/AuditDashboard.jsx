@@ -32,7 +32,7 @@ function MetricCard({ label, value, threshold, isRatio = false, crossCheck }) {
   const dot = violated ? 'bg-red-400' : 'bg-emerald-400'
 
   return (
-    <div className="glass-card rounded-2xl p-4">
+    <div className="hc-card rounded-2xl p-4">
       <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
         {label}
       </div>
@@ -132,7 +132,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
       {/* Header summary */}
       <div className="flex flex-col justify-between gap-4 border-b border-white/[0.06] pb-6 md:flex-row md:items-end">
         <div>
-          <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-amber-400">
+          <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#86EFAC]">
             <span>{audit.tag}</span>
             <span className="text-neutral-700">•</span>
             <span className="text-neutral-400">{audit.source}</span>
@@ -146,13 +146,13 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
         </div>
 
         <div className="flex flex-wrap gap-2 font-mono text-[11px] text-neutral-400">
-          <span className="glass-card rounded-full px-3 py-1.5">
+          <span className="hc-card rounded-full px-3 py-1.5">
             {audit.dataset_info.n_rows_total.toLocaleString()} rows
           </span>
-          <span className="glass-card rounded-full px-3 py-1.5">
+          <span className="hc-card rounded-full px-3 py-1.5">
             Split: {audit.dataset_info.n_train.toLocaleString()} train / {audit.dataset_info.n_test.toLocaleString()} test
           </span>
-          <span className="glass-card rounded-full px-3 py-1.5">
+          <span className="hc-card rounded-full px-3 py-1.5">
             Acc: {(audit.metrics.accuracy * 100).toFixed(1)}%
           </span>
         </div>
@@ -160,7 +160,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
 
       {/* Top row: Gauge + Metrics + Group comparison chart */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="glass-card flex flex-col justify-between rounded-3xl p-6 lg:col-span-4">
+        <div className="hc-card flex flex-col justify-between rounded-3xl p-6 lg:col-span-4">
           <FairRankGauge
             score={audit.fairrank.score}
             label={audit.fairrank.label}
@@ -217,7 +217,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
             />
           </div>
 
-          <div className="glass-card rounded-3xl p-5">
+          <div className="hc-card rounded-3xl p-5">
             <div className="mb-3 flex items-center justify-between">
               <div className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
                 Group Outcomes — Fairlearn MetricFrame (Test Set %)
@@ -241,7 +241,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey={priv.group_name} fill="#fbbf24" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey={priv.group_name} fill="#22C55E" radius={[6, 6, 0, 0]} />
                   <Bar dataKey={unpriv.group_name} fill="#f87171" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -250,8 +250,70 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
         </div>
       </div>
 
+      {/* Live Method x Metric Risk Heatmap */}
+      <div className="hc-card rounded-[4px] p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+              Live Fairness Risk Heatmap (Method × Metric)
+            </div>
+            <div className="mt-0.5 font-mono text-[10px] text-neutral-500">
+              Computed on {audit.dataset_info.n_test.toLocaleString()} held-out test records
+            </div>
+          </div>
+          <div className="flex items-center gap-3 font-mono text-[10px] uppercase text-neutral-500">
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 bg-[#22C55E]/70" /> Pass</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 bg-amber-400/70" /> Warn</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 bg-red-500/75" /> Fail</span>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <div className="min-w-[600px] space-y-1.5">
+            <div className="mb-2 grid grid-cols-6 gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+              <div className="col-span-2">Method</div>
+              <div className="text-center">|DPD|</div>
+              <div className="text-center">|EOD|</div>
+              <div className="text-center">DI (EEOC)</div>
+              <div className="text-center">|FPR Gap|</div>
+            </div>
+            {audit.debiasing.map((d) => {
+              const cellStyle = (bad, warn) =>
+                bad
+                  ? 'border-red-500/50 bg-red-500/25 text-red-300'
+                  : warn
+                    ? 'border-amber-400/45 bg-amber-400/20 text-amber-200'
+                    : 'border-[#22C55E]/45 bg-[#22C55E]/20 text-[#86EFAC]'
+              const dpd = Math.abs(d.metrics.demographic_parity_difference)
+              const eod = Math.abs(d.metrics.equalized_odds_difference)
+              const di = d.metrics.disparate_impact
+              const fpr = Math.abs(d.metrics.false_positive_rate_gap)
+              return (
+                <div key={d.method} className="grid grid-cols-6 items-center gap-1.5 font-mono text-[11px]">
+                  <div className="col-span-2 truncate pr-2 font-sans text-xs font-medium text-neutral-200">
+                    {d.method}
+                    <span className="ml-2 font-mono text-[10px] text-neutral-500">FR {d.fairrank.score}</span>
+                  </div>
+                  <div className={`border py-2 text-center ${cellStyle(dpd > 0.1, dpd > 0.07)}`}>
+                    {d.metrics.demographic_parity_difference.toFixed(3)}
+                  </div>
+                  <div className={`border py-2 text-center ${cellStyle(eod > 0.1, eod > 0.07)}`}>
+                    {d.metrics.equalized_odds_difference.toFixed(3)}
+                  </div>
+                  <div className={`border py-2 text-center ${cellStyle(di < 0.8, di < 0.88)}`}>
+                    {di.toFixed(3)}
+                  </div>
+                  <div className={`border py-2 text-center ${cellStyle(fpr > 0.1, fpr > 0.07)}`}>
+                    {d.metrics.false_positive_rate_gap.toFixed(3)}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
       {/* Data-driven Bias Genealogy */}
-      <div className="glass-card rounded-3xl p-6">
+      <div className="hc-card rounded-3xl p-6">
         <div className="mb-4 flex items-center justify-between">
           <div className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
             Data-Driven Bias Genealogy Pipeline
@@ -276,8 +338,8 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
                 onClick={() => setSelectedStage(idx)}
                 className={`rounded-2xl border p-4 text-left transition-all ${
                   active
-                    ? 'border-amber-400/60 bg-white/[0.06]'
-                    : 'border-white/[0.08] bg-white/[0.02] hover:border-white/20'
+                    ? 'border-[#22C55E] bg-[#22C55E]/15'
+                    : 'border-white/[0.08] bg-[#0E110F] hover:border-[#22C55E]/45'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -314,8 +376,8 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
           })}
         </div>
         {audit.bias_genealogy[selectedStage] && (
-          <div className="mt-4 rounded-2xl border border-amber-500/20 bg-amber-500/[0.05] px-4 py-3 text-sm text-neutral-300">
-            <span className="font-semibold text-amber-400">
+          <div className="mt-4 rounded-2xl border border-[#22C55E]/35 bg-[#22C55E]/10 px-4 py-3 text-sm text-neutral-200">
+            <span className="font-semibold text-[#86EFAC]">
               {audit.bias_genealogy[selectedStage].stage}:
             </span>{' '}
             {audit.bias_genealogy[selectedStage].finding}
@@ -333,8 +395,8 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
               onClick={() => setActiveTab(t)}
               className={`rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-wider transition-all ${
                 activeTab === t
-                  ? 'bg-white text-black'
-                  : 'border border-white/10 bg-white/[0.03] text-neutral-400 hover:text-white'
+                  ? 'bg-[#22C55E] text-[#06120B] font-semibold'
+                  : 'border border-white/10 bg-[#141916] text-neutral-400 hover:border-[#22C55E]/50 hover:text-white'
               }`}
             >
               {t}
@@ -347,13 +409,13 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="glass-card rounded-3xl p-6"
+          className="hc-card rounded-3xl p-6"
         >
           {activeTab === 'Overview' && (
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
                 <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-neutral-400">
-                  <Scale size={14} className="text-amber-400" /> Fairness Verification
+                  <Scale size={14} className="text-[#22C55E]" /> Fairness Verification
                 </div>
                 <p className="text-sm leading-relaxed text-neutral-300">
                   All metrics are computed on <strong className="text-white">{audit.dataset_info.n_test}</strong> unseen
@@ -363,7 +425,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
               </div>
               <div className="space-y-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
                 <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-neutral-400">
-                  <Target size={14} className="text-amber-400" /> Counterfactual Impact
+                  <Target size={14} className="text-[#22C55E]" /> Counterfactual Impact
                 </div>
                 <p className="text-sm leading-relaxed text-neutral-300">
                   Flipping <strong className="text-white">{audit.protected_attribute}</strong> from{' '}
@@ -375,7 +437,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
               </div>
               <div className="space-y-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
                 <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-neutral-400">
-                  <TrendingUp size={14} className="text-amber-400" /> Best Mitigation
+                  <TrendingUp size={14} className="text-[#22C55E]" /> Best Mitigation
                 </div>
                 {(() => {
                   const best = [...audit.debiasing].sort(
@@ -412,8 +474,8 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <ReferenceLine y={80} stroke="#4ade80" strokeDasharray="4 4" label={{ value: 'PASS (80)', fill: '#4ade80', fontSize: 10 }} />
-                    <Bar dataKey="FairRank" fill="#4ade80" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="Accuracy" fill="#60a5fa" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="FairRank" fill="#22C55E" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Accuracy" fill="#4ade80" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -502,7 +564,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
                 Computed via <strong className="text-white">SHAP LinearExplainer</strong> (feature impact),{' '}
                 <strong className="text-white">SciPy Pearson r</strong>, and{' '}
                 <strong className="text-white">scikit-learn mutual information</strong> against{' '}
-                <code className="rounded bg-white/10 px-1.5 py-0.5 text-amber-300">{audit.protected_attribute}</code>.
+                <code className="rounded bg-[#22C55E]/20 px-1.5 py-0.5 text-[#86EFAC]">{audit.protected_attribute}</code>.
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -522,7 +584,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
                         <td className="py-2.5 pr-4 font-medium text-white">
                           {f.feature}
                           {f.feature === audit.protected_attribute && (
-                            <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[9px] text-amber-300">
+                            <span className="ml-2 rounded bg-[#22C55E]/25 px-1.5 py-0.5 font-mono text-[9px] text-[#86EFAC]">
                               PROTECTED
                             </span>
                           )}
@@ -565,7 +627,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
                   <div className="font-mono text-[10px] uppercase text-neutral-500">
                     Flipped Test Records
                   </div>
-                  <div className="mt-1 font-display text-3xl font-extrabold text-amber-400">
+                  <div className="mt-1 font-display text-3xl font-extrabold text-[#86EFAC]">
                     {audit.counterfactual.overall_flipped_count}
                   </div>
                   <div className="font-mono text-[10px] text-neutral-500">
@@ -637,7 +699,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
                     href={api.compliancePdfUrl(audit.case_id)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-black transition-colors hover:bg-amber-400"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#22C55E] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#06120B] transition-colors hover:bg-[#34D399]"
                   >
                     <Download size={14} /> Download PDF
                   </a>
@@ -652,7 +714,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] uppercase text-amber-400">
+                        <span className="font-mono text-[10px] uppercase text-[#86EFAC]">
                           {check.framework}
                         </span>
                         <span className="text-sm font-semibold text-white">{check.clause}</span>
@@ -666,7 +728,7 @@ export default function AuditDashboard({ audit, compliance = null, showPdfDownlo
 
               <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
                 <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-neutral-400">
-                  <FileText size={14} className="text-amber-400" /> Recommended Remediation
+                  <FileText size={14} className="text-[#22C55E]" /> Recommended Remediation
                 </div>
                 <ol className="list-decimal space-y-1.5 pl-5 text-sm text-neutral-300">
                   {compliance.recommendations.map((rec, i) => (

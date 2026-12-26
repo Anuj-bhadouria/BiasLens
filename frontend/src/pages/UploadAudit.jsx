@@ -76,12 +76,12 @@ export default function UploadAudit() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080808] text-white">
+    <div className="min-h-screen bg-[#0E110F] text-white">
       <Navbar />
       <main className="mx-auto max-w-7xl px-6 pb-24 pt-12">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-400">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#86EFAC]">
               Pre-Deployment Gate
             </p>
             <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white">
@@ -117,7 +117,7 @@ export default function UploadAudit() {
               e.preventDefault()
               handleFile(e.dataTransfer.files?.[0])
             }}
-            className="glass-card flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-white/15 px-6 py-24 text-center transition-all hover:border-amber-400/50 hover:bg-white/[0.04]"
+            className="hc-card flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-white/15 px-6 py-24 text-center transition-all hover:border-[#22C55E] hover:bg-[#1B221E]"
           >
             <input
               ref={inputRef}
@@ -127,11 +127,11 @@ export default function UploadAudit() {
               onChange={(e) => handleFile(e.target.files?.[0])}
             />
             {loading ? (
-              <Loader2 size={28} className="animate-spin text-amber-400" />
+              <Loader2 size={28} className="animate-spin text-[#22C55E]" />
             ) : (
               <>
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
-                  <Upload size={24} className="text-amber-400" />
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#22C55E]/35 bg-[#22C55E]/15">
+                  <Upload size={24} className="text-[#86EFAC]" />
                 </div>
                 <div className="font-display text-lg font-bold text-white">
                   Drop a CSV file here or click to browse
@@ -145,7 +145,7 @@ export default function UploadAudit() {
         )}
 
         {preview && !audit && (
-          <form onSubmit={runAudit} className="glass-card rounded-3xl p-6 space-y-6">
+          <form onSubmit={runAudit} className="hc-card rounded-3xl p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-4">
               <div>
                 <div className="font-display text-lg font-bold text-white">
@@ -155,7 +155,7 @@ export default function UploadAudit() {
                   {preview.n_rows.toLocaleString()} rows · {preview.columns.length} columns detected
                 </div>
               </div>
-              <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[10px] uppercase text-amber-300">
+              <span className="rounded-full border border-[#22C55E]/45 bg-[#22C55E]/15 px-3 py-1 font-mono text-[10px] uppercase text-[#86EFAC]">
                 Confirm Audit Config
               </span>
             </div>
@@ -168,7 +168,7 @@ export default function UploadAudit() {
                 <select
                   value={config.labelCol}
                   onChange={(e) => setConfig({ ...config, labelCol: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white focus:border-[#22C55E] focus:outline-none"
                 >
                   {preview.columns.map((c) => (
                     <option key={c.name} value={c.name}>
@@ -185,7 +185,7 @@ export default function UploadAudit() {
                 <select
                   value={config.protectedCol}
                   onChange={(e) => setConfig({ ...config, protectedCol: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white focus:border-[#22C55E] focus:outline-none"
                 >
                   {preview.columns.map((c) => (
                     <option key={c.name} value={c.name}>
@@ -202,7 +202,7 @@ export default function UploadAudit() {
                 <input
                   value={config.favorableVal}
                   onChange={(e) => setConfig({ ...config, favorableVal: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white focus:border-[#22C55E] focus:outline-none"
                   required
                 />
               </label>
@@ -214,7 +214,7 @@ export default function UploadAudit() {
                 <input
                   value={config.privilegedVal}
                   onChange={(e) => setConfig({ ...config, privilegedVal: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white focus:border-[#22C55E] focus:outline-none"
                   required
                 />
               </label>
@@ -223,7 +223,7 @@ export default function UploadAudit() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-black transition-colors hover:bg-amber-400 disabled:opacity-50"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#22C55E] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#06120B] transition-colors hover:bg-[#34D399] disabled:opacity-50"
             >
               {loading && <Loader2 size={14} className="animate-spin" />}
               Run Full Bias Audit
